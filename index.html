@@ -67,7 +67,7 @@ main.hny h1 i{filter:none;will-change:transform}
 a.msg b{display:block;color:#7fe3ff;font-size:.95rem;margin-bottom:2px}a.msg span{display:block;font-weight:400;font-size:.86rem;line-height:1.5;color:#eef2f8}
 #card a.msg.own{border-style:dashed;border-color:#ffd36b}a.msg.own b{color:#ffd36b}
 #card:has(a.msg) img.brand{width:64px!important;margin-bottom:6px!important}#card:has(a.msg) h1{font-size:1.7rem;margin-bottom:4px}#card:has(a.msg) p{margin:0;font-size:.85rem}#card:has(a.msg) a.msg{margin-top:8px;padding:8px 12px}a.msg span{font-size:.8rem;line-height:1.4}#card:has(a.msg) button{margin-top:6px;padding:8px 20px}
-h1,main.hny h1 i{background-image:linear-gradient(100deg,#fff 10%,#8fe4ff 40%,#22c8ff 68%,#2b8cff)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent}
+h1,main.hny h1 i{background:none!important}h1 img{height:1.3em;max-width:100%;object-fit:contain;vertical-align:-.3em}
 </style>
 </head>
 <body>
@@ -99,9 +99,13 @@ const pages=[
 ['The year ahead',wishes[2]]
 ].map(([h,t])=>'<a class="msg" target="_blank" rel="noopener" href="'+wa(t)+'"><b>'+h+'</b><span>'+t+'</span></a>').join('')+'<a class="msg own" target="_blank" rel="noopener" href="'+WA+'"><b>Write a personal message</b><span>Open WhatsApp and share your wishes in your own words.</span></a>'+'<button class="g">Watch again</button>'];
 let i=0,fw=[],warp=0,T=0;
+function paint(h){if(!h)return;document.fonts.load('600 100px "Playfair Display"').catch(()=>{}).then(()=>{(h.querySelector('i')?[...h.querySelectorAll('i')]:[h]).forEach(el=>{const words=el.textContent.trim().split(/\s+/);el.textContent='';
+words.forEach((w,n)=>{const o=document.createElement('canvas'),g=o.getContext('2d'),f='600 100px "Playfair Display",serif';g.font=f;o.width=Math.ceil(g.measureText(w).width)+8;o.height=130;g.font=f;
+const gr=g.createLinearGradient(0,0,o.width,30);[[.1,'#fff'],[.4,'#8fe4ff'],[.68,'#22c8ff'],[1,'#2b8cff']].forEach(a=>gr.addColorStop(...a));g.fillStyle=gr;g.fillText(w,4,100);
+const im=new Image();im.alt=w;im.src=o.toDataURL();if(n)el.append(' ');el.append(im)})})})}
 function show(){const e=$('card');e.innerHTML=BR+pages[i];e.scrollTop=0;
 const h=e.querySelector('h1');if(!h.textContent)h.textContent=i==0?(name?'Hello, '+name:'Hello'):'Dear '+(name||role)+',';
-e.classList.remove('in');void e.offsetWidth;e.classList.add('in');
+paint(h);e.classList.remove('in');void e.offsetWidth;e.classList.add('in');
 e.parentNode.classList.toggle('hny',i==1);dots(i==1?'2027':null);if(i==1)P.forEach(p=>{p.x=R()*innerWidth;p.y=R()*innerHeight});
 e.querySelector('button').onclick=()=>{unmuteIOS();au.play().catch(()=>{});ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();wire();vol(.85);loadVoice();stopVoice();const n=(i+1)%pages.length;warp=1.6;e.classList.add('out');
 setTimeout(()=>{e.classList.remove('out');i=n;if(n==1)count();else show()},550)}}
@@ -126,7 +130,7 @@ function tik(f){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=
 function count(){const e=$('card'),end=test?Date.now()+14000:(Date.now()>=NY?Date.now()+10000:NY);let last=0;dots(null);
 const done=()=>{$('card').classList.remove('final');party=true;vol(.2);warp=2;for(let k=0;k<6;k++)setTimeout(burst,k*300);show();say()};
 e.innerHTML=BR+'<h1>Countdown to 2027</h1><div class="row"></div><p></p><p class="when">Open at 01/01/27 · 12:00 AM</p>';e.classList.remove('in');void e.offsetWidth;e.classList.add('in');
-const row=e.querySelector('.row'),note=row.nextElementSibling;
+paint(e.querySelector('h1'));const row=e.querySelector('.row'),note=row.nextElementSibling;
 (function t(){const l=Math.ceil((end-Date.now())/1000);if(l<=0){tik(1400);return done()}
 if(l!==last){last=l;row.classList.toggle('bye',l==11);e.classList.toggle('final',l<=10);if(l<=10){vol(.22);countVoice(l);tik(1800);setTimeout(()=>tik(1200),500);row.innerHTML='<div class="num">'+l+'</div>';note.textContent='Get ready!'}
 else{row.innerHTML=[[l/3600|0,'Hours'],[(l/60|0)%60,'Minutes'],[l%60,'Seconds']].map(v=>'<div class="box"><b>'+pad(v[0])+'</b>'+v[1]+'</div>').join('');note.textContent=l.toLocaleString('en-IN')+' seconds to go';tik(l%2?1200:1800)}}
