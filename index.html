@@ -88,7 +88,7 @@ function show(){const e=$('card');e.innerHTML=BR+pages[i];
 const h=e.querySelector('h1');if(!h.textContent)h.textContent=i==0?(name?'Hello, '+name:'Hello'):'Dear '+(name||role)+',';
 e.classList.remove('in');void e.offsetWidth;e.classList.add('in');
 e.parentNode.classList.toggle('hny',i==1);dots(i==1?'2027':null);if(i==1)P.forEach(p=>{p.x=R()*innerWidth;p.y=R()*innerHeight});
-e.querySelector('button').onclick=()=>{au.play().catch(()=>{});ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();loadVoice();stopVoice();const n=(i+1)%pages.length;warp=1.6;e.classList.add('out');
+e.querySelector('button').onclick=()=>{au.play().catch(()=>{});ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();wire();vol(.85);loadVoice();stopVoice();const n=(i+1)%pages.length;warp=1.6;e.classList.add('out');
 setTimeout(()=>{e.classList.remove('out');i=n;if(n==1)count();else show()},550)}}
 let ac,party=false;
 let nbuf;function noise(t,len,freq,vol,rise){if(!nbuf){nbuf=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=nbuf.getChannelData(0);for(let k=0;k<d.length;k++)d[k]=R()*2-1}const o=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();o.buffer=nbuf;f.type='bandpass';f.frequency.value=freq;f.Q.value=.7;g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(vol,t+rise);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(f).connect(g).connect(ac.destination);o.start(t);o.stop(t+len)}
@@ -97,18 +97,20 @@ let vbuf,vsrc,vload;
 function loadVoice(){if(!vload)vload=ac.decodeAudioData(Uint8Array.from(atob(VOICE),c=>c.charCodeAt(0)).buffer).then(b=>vbuf=b).catch(()=>{});return vload}
 
 function countVoice(n){if(!ac)return;const due=Date.now();loadVoice().then(()=>{if(!vbuf||Date.now()-due>600)return;const o=ac.createBufferSource(),g=ac.createGain();g.gain.value=1;o.buffer=vbuf;o.connect(g).connect(ac.destination);o.start(0,10-n,.95)})}
-function stopVoice(){au.volume=.85;if(vsrc){vsrc.onended=null;try{vsrc.stop()}catch(e){}vsrc=null;au.play().catch(()=>{})}}
+function stopVoice(){vol(.85);if(vsrc){vsrc.onended=null;try{vsrc.stop()}catch(e){}vsrc=null;au.play().catch(()=>{})}}
 function cracker(v){if(!ac||ac.state!='running')return;const t=ac.currentTime+R()*.2;noise(t,.45,180+R()*300,v,.008);noise(t+.14,.1,3500+R()*2000,v*.4,.008);noise(t+.22,.08,4500,v*.3,.008)}
-function say(){if(!ac)return;loadVoice().then(()=>{if(!vbuf||i!=1)return;au.pause();const g=ac.createGain();g.gain.value=1;vsrc=ac.createBufferSource();vsrc.buffer=vbuf;vsrc.connect(g).connect(ac.destination);vsrc.onended=()=>{vsrc=null;au.volume=.85;au.play().catch(()=>{})};vsrc.start(0,10)})}
+function say(){if(!ac)return;loadVoice().then(()=>{if(!vbuf||i!=1)return;vol(.18);const g=ac.createGain();g.gain.value=1;vsrc=ac.createBufferSource();vsrc.buffer=vbuf;vsrc.connect(g).connect(ac.destination);vsrc.onended=()=>{vsrc=null;vol(.85);au.play().catch(()=>{})};vsrc.start(0,10)})}
 const test=/preview/i.test(location.search+location.hash),NY=new Date(2027,0,1).getTime(),pad=n=>String(n).padStart(2,'0');
+let mg;function vol(v){if(mg)mg.gain.setTargetAtTime(v,ac.currentTime,.15);else au.volume=v}
+function wire(){if(mg||!ac)return;try{const src=ac.createMediaElementSource(au);mg=ac.createGain();src.connect(mg).connect(ac.destination)}catch(e){}}
 function tik(f){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='square';o.frequency.value=f;g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+.09);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.1)}
 function count(){const e=$('card'),end=test?Date.now()+14000:(Date.now()>=NY?Date.now()+10000:NY);let last=0;dots(null);
-const done=()=>{$('card').classList.remove('final');party=true;au.volume=.2;warp=2;for(let k=0;k<6;k++)setTimeout(burst,k*300);show();say()};
+const done=()=>{$('card').classList.remove('final');party=true;vol(.2);warp=2;for(let k=0;k<6;k++)setTimeout(burst,k*300);show();say()};
 e.innerHTML=BR+'<h1>Countdown to 2027</h1><div class="row"></div><p></p><p class="when">Open at 01/01/27 · 12:00 AM</p>';e.classList.remove('in');void e.offsetWidth;e.classList.add('in');
 const row=e.querySelector('.row'),note=row.nextElementSibling;
 (function t(){const l=Math.ceil((end-Date.now())/1000);if(l<=0){tik(1400);return done()}
-if(l!==last){last=l;row.classList.toggle('bye',l==11);e.classList.toggle('final',l<=10);if(l<=10){au.pause();countVoice(l);tik(1800);setTimeout(()=>tik(1200),500);row.innerHTML='<div class="num">'+l+'</div>';note.textContent='Get ready!'}
-else{row.innerHTML=[[l/3600|0,'Hours'],[(l/60|0)%60,'Minutes'],[l%60,'Seconds']].map(v=>'<div class="box"><b>'+pad(v[0])+'</b>'+v[1]+'</div>').join('');note.textContent=l.toLocaleString('en-IN')+' seconds to go'}}
+if(l!==last){last=l;row.classList.toggle('bye',l==11);e.classList.toggle('final',l<=10);if(l<=10){vol(.22);countVoice(l);tik(1800);setTimeout(()=>tik(1200),500);row.innerHTML='<div class="num">'+l+'</div>';note.textContent='Get ready!'}
+else{row.innerHTML=[[l/3600|0,'Hours'],[(l/60|0)%60,'Minutes'],[l%60,'Seconds']].map(v=>'<div class="box"><b>'+pad(v[0])+'</b>'+v[1]+'</div>').join('');note.textContent=l.toLocaleString('en-IN')+' seconds to go';tik(l%2?1200:1800)}}
 setTimeout(t,200)})()}
 const P=Array.from({length:800},()=>({x:R()*innerWidth,y:R()*innerHeight,tx:0,ty:0}));let on=false;
 function dots(text){on=!!text;if(!text)return;const o=document.createElement('canvas');o.width=400;o.height=160;const g=o.getContext('2d');g.font='700 140px Georgia,serif';g.textAlign='center';g.textBaseline='middle';g.fillText(text,200,85);
