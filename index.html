@@ -32,6 +32,23 @@ button{color:#fff!important;text-shadow:0 1px 2px #0006}button.g{color:#cfe9ff!i
 a{color:#fff!important;border:1px solid #7fe3ff}
 h1{background-image:linear-gradient(100deg,#ffffff,#c9d6e8 35%,#22c8ff 65%,#0a7bff)!important}
 button:not(.g){background:linear-gradient(135deg,#19c8ff,#0a5cf0 70%,#0636b8)!important;border:1px solid #9be8ff;box-shadow:0 8px 28px #0a7bff88,inset 0 1px 0 #ffffff66}
+.when{margin:16px 0 0;font-weight:600;color:#ffd36b;letter-spacing:.04em}
+main.hny{padding:0}
+main.hny #card{max-width:none;height:100%;border:0;border-radius:0;background:none;box-shadow:none;backdrop-filter:none;padding:calc(24px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom))!important}
+main.hny img.brand{width:140px!important}
+main.hny h1{margin:auto 0;font-size:clamp(3rem,15vw,7rem);line-height:1.15;background-image:linear-gradient(180deg,#fff7d6,#ffd36b 45%,#f09a1a)!important;filter:drop-shadow(0 0 22px #ffb83088)}
+main.hny h1 span{display:block;font-size:1.45em}
+.when{white-space:nowrap;letter-spacing:0;font-size:clamp(.8rem,4.2vw,1rem)}
+main.hny h1{font-size:clamp(2rem,min(15vw,11vh),7rem)}
+@media (max-height:500px){main{padding:8px}main:not(.hny) #card{padding:12px 20px!important}img.brand,main.hny img.brand{width:78px!important;margin-bottom:6px!important}main.hny #card{padding:8px 16px 12px!important}main.hny h1{font-size:13vh;line-height:1.1}main.hny h1 span{font-size:1.3em}h1{margin-bottom:4px}button{margin-top:8px;padding:9px 24px}.when{margin-top:6px}.num{font-size:4rem}}
+#card .row{min-height:9rem;align-items:center}
+.row.bye{animation:bye .4s ease-in .6s forwards}@keyframes bye{to{opacity:0;transform:scale(.3);filter:blur(10px)}}
+.num{position:relative;width:100%;line-height:9rem;text-shadow:0 0 30px #22c8ff;animation:pop .55s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes pop{from{opacity:0;transform:scale(2.6);filter:blur(14px)}}
+.num::after{content:"";position:absolute;left:50%;top:50%;width:8.6rem;height:8.6rem;margin:-4.3rem;border:3px solid #7fe3ff;border-radius:50%;animation:ring .95s ease-out both}
+@keyframes ring{from{opacity:1;transform:scale(.4)}to{opacity:0;transform:scale(1.5)}}
+#card.final{border-color:#ffd36b;box-shadow:0 0 60px #ffd36b55,inset 0 0 40px #ffd36b22;transition:border-color .6s,box-shadow .6s}
+@media (max-height:500px){#card .row{min-height:5rem}.num{line-height:5rem}.num::after{width:5rem;height:5rem;margin:-2.5rem}}
 </style>
 </head>
 <body>
@@ -49,8 +66,8 @@ team:['Team','Thank you for your hard work, creativity and commitment. Every mil
 const [role,msg]=V[who]||['Valued Associate','Thank you for being part of our journey. Wishing you a year of health, happiness and success.'];
 const wa=t=>'https://wa.me/917895215437?text='+encodeURIComponent(t);
 const pages=[
-'<h1></h1><p>A New Year greeting is waiting for you.</p><button>Open greeting</button>',
-'<h1>Happy New Year</h1><p>New goals. New ideas. New heights.</p><button>Enter 2027</button>',
+'<h1></h1><p>A New Year greeting is waiting for you.</p><button>Open greeting</button><p class="when">Open at 01/01/27 · 12:00 AM</p>',
+'<h1>Happy<br>New Year<span>2027</span></h1><button>Enter 2027</button>',
 '<h1>What we achieved together</h1><p>Every project, every idea and every late evening brought us here. <b>Thank you for making 2026 count.</b></p><button>Step inside</button>',
 '<h1></h1><p>'+msg+'</p><p>Warm regards,<br><b>Himanshu Sharma</b></p><button>Send your wishes</button>',
 '<h1>Your turn</h1><p>Choose a reply to send on WhatsApp.</p>'+['Happy New Year to you and the ScaleFlux Media team!','Thank you for the wishes. Looking forward to a great 2027 together!'].map(t=>'<a target="_blank" rel="noopener" href="'+wa(t)+'">'+t+'</a>').join('')+'<button class="g">Watch again</button>'];
@@ -58,29 +75,30 @@ let i=0,fw=[],warp=0,T=0;
 function show(){const e=$('card');e.innerHTML=BR+pages[i];
 const h=e.querySelector('h1');if(!h.textContent)h.textContent=i==0?(name?'Hello, '+name:'Hello'):'Dear '+(name||role)+',';
 e.classList.remove('in');void e.offsetWidth;e.classList.add('in');
-e.parentNode.classList.toggle('big',i==1);dots(i==1?'2027':null);
-e.querySelector('button').onclick=()=>{au.play().catch(()=>{});ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();const n=(i+1)%pages.length;warp=1.6;e.classList.add('out');
+e.parentNode.classList.toggle('hny',i==1);dots(null);
+e.querySelector('button').onclick=()=>{au.play().catch(()=>{});if(window.speechSynthesis)speechSynthesis.speak(new SpeechSynthesisUtterance(' '));ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();const n=(i+1)%pages.length;warp=1.6;e.classList.add('out');
 setTimeout(()=>{e.classList.remove('out');i=n;if(n==1)count();else show()},550)}}
-let ac;const test=/preview/i.test(location.search+location.hash),NY=new Date(2027,0,1).getTime(),pad=n=>String(n).padStart(2,'0');
+let ac,party=false;
+function say(){if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance('Happy New Year!');u.lang='en-IN';u.rate=.9;u.pitch=1.15;speechSynthesis.speak(u)}
+const test=/preview/i.test(location.search+location.hash),NY=new Date(2027,0,1).getTime(),pad=n=>String(n).padStart(2,'0');
 function tik(f){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='square';o.frequency.value=f;g.gain.setValueAtTime(.35,t);g.gain.exponentialRampToValueAtTime(.001,t+.09);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.1)}
-function count(){const e=$('card'),end=test?Date.now()+10000:NY;let last=0;dots(null);
-const done=()=>{au.volume=1;warp=2;for(let k=0;k<7;k++)setTimeout(burst,k*250);show()};
-if(Date.now()>=end)return done();
-e.innerHTML=BR+'<h1>Countdown to 2027</h1><div class="row"></div><p></p>';e.classList.remove('in');void e.offsetWidth;e.classList.add('in');
-const row=e.querySelector('.row'),note=e.lastElementChild;
+function count(){const e=$('card'),end=test?Date.now()+10000:(Date.now()>=NY?Date.now()+5000:NY);let last=0;dots(null);
+const done=()=>{$('card').classList.remove('final');party=true;au.volume=.2;warp=2;for(let k=0;k<14;k++)setTimeout(burst,k*160);show();say();setTimeout(()=>au.volume=1,2800)};
+e.innerHTML=BR+'<h1>Countdown to 2027</h1><div class="row"></div><p></p><p class="when">Open at 01/01/27 · 12:00 AM</p>';e.classList.remove('in');void e.offsetWidth;e.classList.add('in');
+const row=e.querySelector('.row'),note=row.nextElementSibling;
 (function t(){const l=Math.ceil((end-Date.now())/1000);if(l<=0){tik(1400);return done()}
-if(l!==last){last=l;if(l<=5){au.volume=.15;tik(880);row.innerHTML='<div class="num">'+l+'</div>';note.textContent='Get ready!'}
+if(l!==last){last=l;row.classList.toggle('bye',l==6);e.classList.toggle('final',l<=5);if(l<=5){au.volume=.15;tik(1800);setTimeout(()=>tik(1200),500);row.innerHTML='<div class="num">'+l+'</div>';note.textContent='Get ready!'}
 else{row.innerHTML=[[l/3600|0,'Hours'],[(l/60|0)%60,'Minutes'],[l%60,'Seconds']].map(v=>'<div class="box"><b>'+pad(v[0])+'</b>'+v[1]+'</div>').join('');note.textContent=l.toLocaleString('en-IN')+' seconds to go'}}
 setTimeout(t,200)})()}
 const P=Array.from({length:1600},()=>({x:R()*innerWidth,y:R()*innerHeight,tx:0,ty:0}));let on=false;
 function dots(text){on=!!text;if(!text)return;const o=document.createElement('canvas');o.width=400;o.height=160;const g=o.getContext('2d');g.font='700 140px Georgia,serif';g.textAlign='center';g.textBaseline='middle';g.fillText(text,200,85);
 const d=g.getImageData(0,0,400,160).data,pts=[];for(let Y=0;Y<160;Y+=3)for(let X=0;X<400;X+=3)if(d[(Y*400+X)*4+3]>128)pts.push([X,Y]);
 const k=Math.min(innerWidth*.9,560)/400;pts.sort(()=>R()-.5);P.forEach((p,j)=>{const q=pts[j%pts.length];p.tx=innerWidth/2+(q[0]-200)*k;p.ty=innerHeight*.04+q[1]*k})}
-function burst(){const X=c.width*(.1+R()*.8),Y=c.height*(.08+R()*.5),col=['#22c8ff','#ffffff','#6fc3ff','#ff8fa3'][R()*4|0];
+function burst(){const X=c.width*(.1+R()*.8),Y=c.height*(.08+R()*.5),col=['#22c8ff','#ffffff','#ffd36b','#ff5c8a','#7dff9b','#c58bff'][R()*6|0];
 for(let k=0;k<110;k++){const a=R()*6.28,v=1+R()*6;fw.push({x:X,y:Y,u:Math.cos(a)*v,v:Math.sin(a)*v,l:1,col})}}
 const S=Array.from({length:150},()=>({x:R()*2-1,y:R()*2-1,z:R()}));
 function fit(){c.width=innerWidth;c.height=innerHeight}fit();onresize=fit;show();
-setInterval(()=>{if(i==1&&!$('card').querySelector('.row'))burst()},800);
+setInterval(()=>{if(party&&!document.hidden){burst();if(i==1&&R()<.6)burst()}},450);
 onhashchange=()=>location.reload();
 (function loop(){const W=c.width,H=c.height;x.clearRect(0,0,W,H);warp*=.95;
 for(const q of S){q.z-=.0025+warp*.035;if(q.z<.06){q.x=R()*2-1;q.y=R()*2-1;q.z=1}x.globalAlpha=1-q.z;x.fillStyle='#fff';x.fillRect(W/2+q.x/q.z*W*.35,H/2+q.y/q.z*H*.35,2,2+warp*14)}
